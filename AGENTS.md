@@ -95,3 +95,5 @@ def format_user(address: str | None, extra: dict | None = None, with_sex: bool =
 | `地址为空时报错` | `address 为 None 时报错；空字符串不报错` |
 
 - **去套话与交付汇报**：像项目作者一样直接开口，不写寒暄开场、总结套话、客套邀约和免责声明；同一概念全程用同一个词。交付汇报只写：结果与关键改动位置、依据、本轮实际验证结果、跳过项或未验证范围及原因、待决策项（附明确推荐）。
+
+> 起草或润色技术文档、汇报、复盘、发版说明或界面/报错文案时，显式调用 `mine-wording`（Claude Code / Antigravity 输入 `/mine-wording`，Codex 输入 `$mine-wording`）。

@@ -2,13 +2,14 @@
 
 本仓库面向 **`Claude Code` + `Codex CLI` + `Antigravity CLI`** 以及 **Windows / WSL2 双端同时使用**，采用三层架构：
 
-1. **`AGENTS.md`（全局常驻唯一核心，实测 14,338 字节 / 14.0 KiB / 103 行）**：三款工具全局必载，包含先评估敢反驳、硬红线、调查与授权、简洁与反隐式魔法、大片代码/字段分组空行、注释铁律与 15 行锚点示例、日志/验证底线和白话反歧义对照。正文不含任何硬编码本地路径。
-2. **`commands/mine-*`（5 个显式手动触发技能，统一单数命名，完全自包含）**：平时零上下文开销，需要深度流程时显式调用，内置全部排查清单与模板：
+1. **`AGENTS.md`（全局常驻唯一核心，实测 14,545 字节 / 14.2 KiB / 105 行）**：三款工具全局必载，包含先评估敢反驳、硬红线、调查与授权、简洁与反隐式魔法、大片代码/字段分组空行、注释铁律与 15 行锚点示例、日志/验证底线和白话反歧义对照。正文不含任何硬编码本地路径。
+2. **`commands/mine-*`（6 个显式手动触发技能，统一单数命名，完全自包含）**：平时零上下文开销，需要深度流程时显式调用，内置全部排查清单与模板：
    - `mine-comment`（自带 `references/{python,java,ts,go}.md` 完整语言示例，内置“宿主已挂载则跳过”与“只读同级 `references/`”防呆）
    - `mine-bugfix`
    - `mine-refactor`
    - `mine-plan`
    - `mine-dep-check`
+   - `mine-wording`（措辞与白话表达完整手册，含警惕词清单、11 组正反对照与改稿边界）
 3. **`rules/`（按文件后缀自动挂载规则，统一单数命名 `mine-comment-*.md`）**：分别存放 `rules/claude/` 与 `rules/antigravity/`，打开对应后缀文件时由宿主自动注入，不碰对应语言时不占上下文。提供可选脚本 `sync-rules.py`，改完 `commands/mine-comment/references/` 后运行一次即可同步刷新两套规则，避免内容漂移。
 
 ---
@@ -20,7 +21,7 @@ mine-agent-rules/
 ├── .gitattributes                   # 强制 LF 换行，防止 Windows 编辑破坏 WSL2 下的 YAML 头
 ├── AGENTS.md                        # 全局常驻唯一源文件
 ├── README.md                        # 本部署说明（仅供人看，不注入 Agent）
-├── commands/                        # 5 个显式手动触发技能（完全自包含）
+├── commands/                        # 6 个显式手动触发技能（完全自包含）
 │   ├── mine-comment/
 │   │   ├── SKILL.md                 # 注释规范、19 类行内场景表与自查四问
 │   │   └── references/              # 4 语言完整注释示例（推荐作为唯一编辑源）
@@ -31,7 +32,8 @@ mine-agent-rules/
 │   ├── mine-bugfix/SKILL.md
 │   ├── mine-refactor/SKILL.md
 │   ├── mine-plan/SKILL.md
-│   └── mine-dep-check/SKILL.md
+│   ├── mine-dep-check/SKILL.md
+│   └── mine-wording/SKILL.md
 ├── rules/                           # 按后缀自动挂载规则（各宿主独立存放）
 │   ├── claude/                      # 供 Claude Code（~/.claude/rules/）
 │   │   ├── mine-comment-python.md
@@ -64,7 +66,7 @@ mine-agent-rules/
 
 ## 第二步：三款工具接线总览
 
-| 工具 | 全局常驻入口 | 按后缀自动挂载规则 | 5 个手动技能目录 | 对话中显式触发方式 |
+| 工具 | 全局常驻入口 | 按后缀自动挂载规则 | 6 个手动技能目录 | 对话中显式触发方式 |
 | :--- | :--- | :--- | :--- | :--- |
 | **Claude Code** | `~/.claude/CLAUDE.md` | `~/.claude/rules/mine-comment-*.md` | `~/.claude/skills/mine-*` | `/mine-comment` 等 |
 | **Codex CLI** | `~/.codex/AGENTS.md` | 无（靠 `AGENTS.md` 锚点 + 手动技能） | `~/.agents/skills/mine-*` | `$mine-comment` 或 `/skills` |
@@ -73,7 +75,7 @@ mine-agent-rules/
 > **说明**：
 > - **目标已存在时请先备份再删除**：`mklink` 不会覆盖已有文件或目录；删旧文件链接用 `del`，删旧目录链接用 `rmdir`（**千万不要用 `rmdir /s`**，否则可能误删源目录内容）。
 > - **CMD 权限与脚本提示**：Windows 10/11 开启“开发人员模式”后普通 CMD 可直接执行 `mklink`；未开启或 Windows 7 需**以管理员身份运行 CMD**。以下 CMD 命令可直接粘贴进窗口执行；如保存为 `.bat` 脚本，把 `for %f` / `for %d` 里的单个 `%` 改成 `%%`。
-> - **Antigravity 体积安全余量**：Antigravity 单文件上限 24,000 字节；当前 `AGENTS.md` 为 14,338 字节，最大的 `mine-comment-python.md` 为 11,949 字节，均留有充裕余量。
+> - **Antigravity 体积安全余量**：Antigravity 单文件上限 24,000 字节；当前 `AGENTS.md` 为 14,545 字节，最大的 `mine-comment-python.md` 为 11,949 字节，均留有充裕余量。
 
 ---
 
@@ -94,7 +96,7 @@ if not exist "%USERPROFILE%\.claude\skills" mkdir "%USERPROFILE%\.claude\skills"
 
 mklink "%USERPROFILE%\.claude\CLAUDE.md" "%SRC%\AGENTS.md"
 for %f in (python java ts go) do mklink "%USERPROFILE%\.claude\rules\mine-comment-%f.md" "%SRC%\rules\claude\mine-comment-%f.md"
-for %d in (mine-comment mine-bugfix mine-refactor mine-plan mine-dep-check) do mklink /D "%USERPROFILE%\.claude\skills\%d" "%SRC%\commands\%d"
+for %d in (mine-comment mine-bugfix mine-refactor mine-plan mine-dep-check mine-wording) do mklink /D "%USERPROFILE%\.claude\skills\%d" "%SRC%\commands\%d"
 ```
 
 ### 2. Codex CLI（Windows CMD）
@@ -104,10 +106,10 @@ if not exist "%USERPROFILE%\.codex" mkdir "%USERPROFILE%\.codex"
 if not exist "%USERPROFILE%\.agents\skills" mkdir "%USERPROFILE%\.agents\skills"
 
 mklink "%USERPROFILE%\.codex\AGENTS.md" "%SRC%\AGENTS.md"
-for %d in (mine-comment mine-bugfix mine-refactor mine-plan mine-dep-check) do mklink /D "%USERPROFILE%\.agents\skills\%d" "%SRC%\commands\%d"
+for %d in (mine-comment mine-bugfix mine-refactor mine-plan mine-dep-check mine-wording) do mklink /D "%USERPROFILE%\.agents\skills\%d" "%SRC%\commands\%d"
 ```
 
-> **预算提示**：Codex 默认全链路预算 32 KiB，本核心占 14.0 KiB，留给项目级 `AGENTS.md` 约 18.0 KiB；若项目级规则更大，可在 `%USERPROFILE%\.codex\config.toml` 中设置 `project_doc_max_bytes = 65536`。
+> **预算提示**：Codex 默认全链路预算 32 KiB，本核心占 14.2 KiB，留给项目级 `AGENTS.md` 约 17.8 KiB；若项目级规则更大，可在 `%USERPROFILE%\.codex\config.toml` 中设置 `project_doc_max_bytes = 65536`。
 
 ### 3. Antigravity CLI（Windows CMD）
 
@@ -119,7 +121,7 @@ mklink "%USERPROFILE%\.gemini\AGENTS.md" "%SRC%\AGENTS.md"
 for %f in (python java ts go) do mklink "%USERPROFILE%\.gemini\config\rules\mine-comment-%f.md" "%SRC%\rules\antigravity\mine-comment-%f.md"
 
 rem 如果尚未执行上面 Codex 的技能链接步骤，取消下一行注释（Antigravity 与 Codex 共用 .agents\skills）：
-rem for %d in (mine-comment mine-bugfix mine-refactor mine-plan mine-dep-check) do mklink /D "%USERPROFILE%\.agents\skills\%d" "%SRC%\commands\%d"
+rem for %d in (mine-comment mine-bugfix mine-refactor mine-plan mine-dep-check mine-wording) do mklink /D "%USERPROFILE%\.agents\skills\%d" "%SRC%\commands\%d"
 ```
 
 > **补充**：如果你同时使用旧版 Gemini CLI（默认只读 `GEMINI.md`），可再补一条 `mklink "%USERPROFILE%\.gemini\GEMINI.md" "%SRC%\AGENTS.md"`，或在 Gemini CLI 配置里将 `context.fileName` 设为 `["AGENTS.md", "GEMINI.md"]`。如果 Antigravity 设置页显示的全局规则目录路径与 `.gemini\config\rules` 不同，替换目标目录即可。
@@ -142,7 +144,7 @@ mkdir -p ~/.claude/rules ~/.claude/skills
 
 ln -sf "$SRC/AGENTS.md" ~/.claude/CLAUDE.md
 ln -sf "$SRC/rules/claude/"mine-comment-*.md ~/.claude/rules/
-for d in mine-comment mine-bugfix mine-refactor mine-plan mine-dep-check; do
+for d in mine-comment mine-bugfix mine-refactor mine-plan mine-dep-check mine-wording; do
   ln -sfn "$SRC/commands/$d" ~/.claude/skills/$d
 done
 ```
@@ -153,7 +155,7 @@ done
 mkdir -p ~/.codex ~/.agents/skills
 
 ln -sf "$SRC/AGENTS.md" ~/.codex/AGENTS.md
-for d in mine-comment mine-bugfix mine-refactor mine-plan mine-dep-check; do
+for d in mine-comment mine-bugfix mine-refactor mine-plan mine-dep-check mine-wording; do
   ln -sfn "$SRC/commands/$d" ~/.agents/skills/$d
 done
 ```
@@ -167,7 +169,7 @@ ln -sf "$SRC/AGENTS.md" ~/.gemini/AGENTS.md
 ln -sf "$SRC/rules/antigravity/"mine-comment-*.md ~/.gemini/config/rules/
 
 # 若未执行上面 Codex 的技能链接步骤，取消下面三行注释（Antigravity 与 Codex 共用 ~/.agents/skills）：
-# for d in mine-comment mine-bugfix mine-refactor mine-plan mine-dep-check; do
+# for d in mine-comment mine-bugfix mine-refactor mine-plan mine-dep-check mine-wording; do
 #   ln -sfn "$SRC/commands/$d" ~/.agents/skills/$d
 # done
 ```
